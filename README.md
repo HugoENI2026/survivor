@@ -20,7 +20,9 @@
 - Interface adaptée clavier, souris/tactile, smartphone et tablette
 - Sprite sheet du héros, sprites procéduraux et décors en atlas
 
-## Jouer
+## 🎮 Jouer en ligne
+
+[Ouvrir Survivors sur GitHub Pages](https://hugoeni2026.github.io/survivor/)
 
 ### Lancer le jeu localement
 
