@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#120c08">
+  <title>Survivors – v11</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="conteneur-jeu">
+  <canvas id="canvas-jeu" width="1280" height="720">
+  </canvas>
+  <button id="btn-pause" class="btn-pause" aria-label="Pause">⏸</button>
+  <div id="overlay" class="overlay">
+  </div>
+  </div>
+  <div id="sonde-marges">
+  </div>
+  <div id="avis-rotation">
+  <div>📱 ↻<br>
+  <br>Tourne ton téléphone<br>en mode paysage</div>
+  </div>
+  <!-- Ordre important : chaque fichier ne dépend que des précédents -->
+  <script src="js/config.js"></script>
+  <script src="js/MathUtils.js"></script>
+  <script src="js/StorageManager.js"></script>
+  <script src="js/VirtualJoystick.js"></script>
+  <script src="js/InputHandler.js"></script>
+  <script src="js/Display.js"></script>
+  <script src="js/Entity.js"></script>
+  <script src="js/Assets.js"></script>
+  <script src="js/HeroAnimator.js"></script>
+  <script src="js/Sprites.js"></script>
+  <script src="js/SpritesEnnemis.js"></script>
+  <script src="js/SpritesDerives.js"></script>
+  <script src="js/DecorAtlas.js"></script>
+  <script src="js/Decor.js"></script>
+  <script src="js/Particles.js"></script>
+  <script src="js/Camera.js"></script>
+  <script src="js/GameMap.js"></script>
+  <script src="js/PassiveSkill.js"></script>
+  <script src="js/Player.js"></script>
+  <script src="js/Enemy.js"></script>
+  <script src="js/Boss.js"></script>
+  <script src="js/EnemyProjectile.js"></script>
+  <script src="js/Chest.js"></script>
+  <script src="js/Projectile.js"></script>
+  <script src="js/AxeProjectile.js"></script>
+  <script src="js/XpGem.js"></script>
+  <script src="js/Weapon.js"></script>
+  <script src="js/WindBlade.js"></script>
+  <script src="js/OrbitWeapon.js"></script>
+  <script src="js/AuraWeapon.js"></script>
+  <script src="js/ThrowingAxe.js"></script>
+  <script src="js/WhipWeapon.js"></script>
+  <script src="js/LightningWeapon.js"></script>
+  <script src="js/FirePatch.js"></script>
+  <script src="js/FireTrail.js"></script>
+  <script src="js/WaveManager.js"></script>
+  <script src="js/UpgradeManager.js"></script>
+  <script src="js/ShopManager.js"></script>
+  <script src="js/UIManager.js"></script>
+  <script src="js/Game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
