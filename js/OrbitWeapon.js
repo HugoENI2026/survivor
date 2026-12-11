@@ -5,15 +5,15 @@
 class OrbitWeapon extends Weapon {
   /** Crée l'arme (niveau 1 : 2 épées). */
   constructor() {
-    super("epees", "Épées tournantes", "Des épées comme la tienne tournent autour de toi");
+    super("epees");
     this.angle = 0;
   }
 
   /** @returns {number} Nombre d'épées. */
-  nombreOrbes() { return this.niveau + 1; }
+  nombreOrbes(niveau = this.niveau) { return niveau + 1; }
 
   /** @returns {number} Rayon de l'orbite (px). */
-  rayonOrbite() { return 80 + 6 * this.niveau; }
+  rayonOrbite(niveau = this.niveau) { return 80 + 6 * niveau; }
 
   /**
    * Calcule la position et l'orientation de chaque épée (la pointe suit le sens de rotation).
@@ -69,5 +69,12 @@ class OrbitWeapon extends Weapon {
       }
     }
     ctx.globalAlpha = 1;
+  }
+  /**
+   * Caractéristiques chiffrées pour la description des améliorations.
+   * @param {number} niveau - Niveau à décrire. @returns {{cle: string, valeur: string|number}[]} Liste de caractéristiques.
+   */
+  caracteristiques(niveau) {
+    return [{ cle: "epees", valeur: this.nombreOrbes(niveau) }, { cle: "rayon", valeur: `${this.rayonOrbite(niveau)} px` }];
   }
 }

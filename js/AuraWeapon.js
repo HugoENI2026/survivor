@@ -5,14 +5,17 @@
 class AuraWeapon extends Weapon {
   /** Crée l'arme (niveau 1). */
   constructor() {
-    super("flammes", "Flammes sacrées", "Brûle les ennemis autour de toi");
+    super("flammes");
     this.minuteur = 0;
     this.temps = 0;
     this.impulsion = 0;     // vaut 1 juste après une brûlure puis redescend à 0 (le cercle « pulse »)
   }
 
   /** @returns {number} Rayon du cercle de feu (px). */
-  calculerRayon() { return 60 + 12 * this.niveau; }
+  calculerRayon(niveau = this.niveau) { return 60 + 12 * niveau; }
+
+  /** @param {number} niveau - Niveau. @returns {number} Multiplicateur des dégâts du joueur à chaque brûlure. */
+  multiplicateurDegats(niveau = this.niveau) { return 0.45 + 0.1 * niveau; }
 
   /**
    * Inflige des dégâts toutes les 0,5 s aux ennemis dans le cercle.
@@ -25,7 +28,7 @@ class AuraWeapon extends Weapon {
     if (this.minuteur > 0) return;
     this.minuteur = 0.5;
     this.impulsion = 1;
-    const degats = jeu.joueur.degats * (0.45 + 0.1 * this.niveau);
+    const degats = jeu.joueur.degats * this.multiplicateurDegats();
     for (const ennemi of jeu.ennemis) {
       if (ennemi.vivant && jeu.joueur.distanceVers(ennemi) < this.calculerRayon() + ennemi.rayon) {
         jeu.infligerDegats(ennemi, degats);
@@ -67,5 +70,12 @@ class AuraWeapon extends Weapon {
     ctx.lineWidth = 6 + this.impulsion * 4; ctx.strokeStyle = "#ff6d00"; ctx.stroke();
     this.tracerContourOndule(ctx, joueur, rayon * 0.94, 3, 13, -7);
     ctx.lineWidth = 3; ctx.strokeStyle = "#ffd54f"; ctx.stroke();
+  }
+  /**
+   * Caractéristiques chiffrées pour la description des améliorations.
+   * @param {number} niveau - Niveau à décrire. @returns {{cle: string, valeur: string|number}[]} Liste de caractéristiques.
+   */
+  caracteristiques(niveau) {
+    return [{ cle: "rayon", valeur: `${this.calculerRayon(niveau)} px` }, { cle: "degats", valeur: `×${I18n.nombre(this.multiplicateurDegats(niveau))}` }];
   }
 }

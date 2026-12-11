@@ -14,7 +14,7 @@ class StorageManager {
    * @returns {{meilleurScore: number, meilleurNiveau: number, pieces: number, ameliorations: Object}}
    */
   donneesParDefaut() {
-    return { meilleurScore: 0, meilleurNiveau: 1, pieces: 0, ameliorations: {} };
+    return { meilleurScore: 0, meilleurNiveau: 1, pieces: 0, ameliorations: {}, langue: null };
   }
 
   /**
@@ -60,5 +60,14 @@ class StorageManager {
     donnees.pieces += piecesGagnees;
     this.sauvegarder(donnees);
     return { donnees, nouveauRecord };
+  }
+  /**
+   * Mémorise la langue choisie par le joueur.
+   * @param {string} code - "fr", "en" ou "ar". @returns {void}
+   */
+  definirLangue(code) {
+    const donnees = this.charger();
+    donnees.langue = code;
+    this.sauvegarder(donnees);
   }
 }

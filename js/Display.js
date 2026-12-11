@@ -65,23 +65,34 @@ class Display {
     return this.tactile && this.hauteurCss > this.largeurCss;
   }
 
-  /** @returns {boolean} true si le navigateur permet le plein écran. */
+  /** @returns {boolean} true si le navigateur permet le plein écran (API standard ou préfixée WebKit ; absente sur iPhone). */
   static pleinEcranDisponible() {
-    return !!(document.documentElement && document.documentElement.requestFullscreen);
+    const racine = document.documentElement;
+    return !!(racine && (racine.requestFullscreen || racine.webkitRequestFullscreen));
   }
 
-  /** Active ou quitte le plein écran (et verrouille le mode paysage quand c'est possible). @returns {void} */
+  /**
+   * Active ou quitte le plein écran, puis tente de verrouiller le mode paysage (Android ; ignoré si impossible).
+   * Sans effet si le plein écran n'est pas pris en charge (le bouton n'est alors pas proposé).
+   * @returns {void}
+   */
   static basculerPleinEcran() {
-    if (document.fullscreenElement) { document.exitFullscreen(); return; }
-    document.documentElement.requestFullscreen().then(() => {
-      if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
-    }).catch(() => {});
+    const racine = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      return;
+    }
+    const demander = racine.requestFullscreen || racine.webkitRequestFullscreen;
+    if (!demander) return;
+    const verrouiller = () => {
+      if (typeof screen !== "undefined" && screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
+    };
+    const resultat = demander.call(racine);
+    if (resultat && resultat.then) resultat.then(verrouiller).catch(() => {}); else verrouiller();
   }
 
-  /** @returns {string} Phrase d'aide sur les commandes, adaptée à l'appareil. */
+  /** @returns {string} Phrase d'aide sur les commandes, adaptée à l'appareil et à la langue. */
   static aideControles() {
-    return Display.detecterTactile()
-      ? "Glisse le doigt pour te déplacer — armes automatiques — bouton ⏸ : pause"
-      : "Déplacement : ZQSD ou flèches — armes automatiques — Échap : pause";
+    return I18n.t(Display.detecterTactile() ? "aide.tactile" : "aide.clavier");
   }
 }

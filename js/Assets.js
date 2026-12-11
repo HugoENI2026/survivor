@@ -11,7 +11,7 @@ class AssetLoader {
     const chargements = Object.keys(CONFIG.ASSETS).map((nom) => new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => { AssetLoader.images[nom] = image; resolve(); };
-      image.onerror = () => reject(new Error(`Image introuvable : ${CONFIG.ASSETS[nom]}`));
+      image.onerror = () => reject(new Error(I18n.t("erreur.image", { chemin: CONFIG.ASSETS[nom] })));
       image.src = (typeof ASSETS_INTEGRES !== "undefined") ? ASSETS_INTEGRES[nom] : CONFIG.ASSETS[nom];
     }));
     return Promise.all(chargements);

@@ -21,6 +21,7 @@ class Player extends Entity {
     this.perforationBonus = 0;  // bonus de coffre : ennemis traversés en plus
     this.ricochets = 0;         // bonus de coffre : ricochets sur d'autres ennemis
     this.rebondsMurs = 0;       // bonus de coffre : rebonds sur les murs
+    this.fouetDirections = 0;   // bonus de coffre : coups de fouet supplémentaires (1 = derrière, 2 = derrière + gauche + droite)
     this.armes = [];
     this.passives = [];
     this.direction = { x: 1, y: 0 };   // dernière direction de déplacement (utile pour le fouet)

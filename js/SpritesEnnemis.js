@@ -1,5 +1,5 @@
 /**
- * Sprites pixel art des ennemis, gemmes, coffre, hache et épée (chaque entrée a 1 à 2 images d'animation).
+ * Sprites pixel art des ennemis, gemmes, coffre, potion, hache, épée et flèche (chaque entrée a 1 à 2 images d'animation).
  * Légende commune : k = contour sombre, autres lettres = couleurs définies dans la palette de chaque sprite.
  */
 (() => {
@@ -40,6 +40,15 @@
     // Épée du héros, pointe vers la droite : contour #4a3f2d, lame crème #f2f3c7 / #d7d598 / #c3be8a, garde dorée #e1b26e, poignée brune
     "epee": { echelle: 3, fps: 1,
       palette: { i: "#4a3f2d", l: "#f2f3c7", o: "#d7d598", s: "#c3be8a", r: "#a9a079", g: "#e1b26e", G: "#f6ca74", h: "#552d24", j: "#795048" },
-      frames: [["....gg.............", "....ggiiiiiiiiiii..", "GhjhgGllllllloossii", "....ggiiiiiiiiiii..", "....gg............."]] }
+      frames: [["....gg.............", "....ggiiiiiiiiiii..", "GhjhgGllllllloossii", "....ggiiiiiiiiiii..", "....gg............."]] },
+    // Flèche de l'arbalète (pointe vers la droite) : mêmes couleurs que l'épée du héros (contour, crème, or, brun)
+    "fleche": { echelle: 3, fps: 1,
+      palette: { i: "#4a3f2d", F: "#f2f3c7", g: "#e1b26e", G: "#f6ca74", j: "#795048", H: "#d7d598" },
+      frames: [[".iFFi.......i..", "iFFFFiiiiiiiHi.", "gGjjjjjjjjjHHHi", "iFFFFiiiiiiiHi.", ".iFFi.......i.."]] },
+    // Potion de soin : fiole rouge à bouchon de liège (le liquide brille sur la 2e image)
+    "potion": { echelle: 3, fps: 3,
+      palette: { i: "#3b2a2a", B: "#a9754f", w: "#e1eaf2", r: "#e53935", R: "#ff8a80" },
+      frames: [["...iii...", "...iBi...", "...iwi...", "..iiwii..", ".iwrrrri.", ".iwrRrri.", ".irrrrri.", ".irrrrri.", ".irrrrri.", "..iirii..", "...iii..."],
+               ["...iii...", "...iBi...", "...iwi...", "..iiwii..", ".iwrrrri.", ".iwrrRri.", ".irrrrri.", ".irrrrri.", ".irrrrri.", "..iirii..", "...iii..."]] }
   });
 })();

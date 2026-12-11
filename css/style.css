@@ -59,4 +59,19 @@ body { font-family: "Press Start 2P", "Courier New", monospace; font-size: 11px;
   .carte strong { margin-bottom: 4px; font-size: 9px; }
   .touche { font-size: 7px; }
 }
-@media (pointer: coarse) { .aide-clavier { display: none; } }
+
+/* Sélecteur de langue, détails des cartes de choix, texte d'aide */
+.langues { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.bouton-langue { min-height: 36px; padding: 6px 12px; font-size: 10px; background: var(--panneau); border-color: var(--cadre2); }
+.bouton-langue.actif { background: var(--bouton); border-color: var(--accent); }
+.carte .resume { display: block; }
+.carte .detail { display: block; margin-top: 6px; color: var(--accent); }
+.aide-petite { max-width: 520px; font-size: 9px; }
+@media (max-height: 520px) { .carte .detail { font-size: 7px; } .bouton-langue { min-height: 30px; padding: 4px 10px; font-size: 9px; } }
+
+/* Arabe (écriture de droite à gauche) : police lisible, sans espacement entre les lettres (il casserait la liaison des lettres) */
+html[lang="ar"] body, html[lang="ar"] .bouton, html[lang="ar"] .btn-pause { font-family: Tahoma, "Segoe UI", Arial, sans-serif; letter-spacing: 0; }
+html[lang="ar"] body { font-size: 13px; }
+html[lang="ar"] .overlay h1, html[lang="ar"] .overlay h2 { letter-spacing: 0; }
+html[lang="ar"] .carte, html[lang="ar"] .touche, html[lang="ar"] .aide-petite { font-size: 12px; }
+html[dir="rtl"] .overlay { direction: rtl; }

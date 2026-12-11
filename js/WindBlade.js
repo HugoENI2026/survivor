@@ -5,19 +5,19 @@
 class WindBlade extends Weapon {
   /** Crée l'arme (niveau 1). */
   constructor() {
-    super("lameVent", "Lame de vent", "Projette une lame de vent depuis l'épée");
+    super("lameVent");
     this.minuteur = 0;
     this.tirEnAttente = null;     // lancer prévu au milieu du coup d'épée : {angle, delai}
   }
 
   /** @returns {number} Délai entre deux coups d'épée (s). */
-  calculerDelai() {
-    return Math.max(0.2, 0.7 - 0.1 * (this.niveau - 1));
+  calculerDelai(niveau = this.niveau) {
+    return Math.max(0.2, 0.7 - 0.1 * (niveau - 1));
   }
 
   /** @returns {number} Nombre de lames de vent par coup. */
-  nombreProjectiles() {
-    return 1 + Math.floor(this.niveau / 2);
+  nombreProjectiles(niveau = this.niveau) {
+    return 1 + Math.floor(niveau / 2);
   }
 
   /**
@@ -57,5 +57,13 @@ class WindBlade extends Weapon {
       const decalage = (i - (n - 1) / 2) * 0.2;
       jeu.projectiles.push(jeu.creerProjectile(departX, departY, angle + decalage, joueur.degats, perforation));
     }
+  }
+  /**
+   * Caractéristiques chiffrées pour la description des améliorations.
+   * @param {number} niveau - Niveau à décrire. @returns {{cle: string, valeur: string|number}[]} Liste de caractéristiques.
+   */
+  caracteristiques(niveau) {
+    return [{ cle: "delai", valeur: `${I18n.nombre(this.calculerDelai(niveau))} s` }, { cle: "lames", valeur: this.nombreProjectiles(niveau) },
+            { cle: "perfore", valeur: niveau >= 4 ? 1 : 0 }];
   }
 }

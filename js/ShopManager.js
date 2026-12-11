@@ -8,15 +8,15 @@ class ShopManager {
   constructor(storage) {
     this.storage = storage;
     this.articles = [
-      { id: "vitalite", nom: "Vitalité", description: "+15 PV max par niveau", coutBase: 25, niveauMax: 5,
+      { id: "vitalite", coutBase: 25, niveauMax: 5,
         appliquer: (j, n) => { j.pvMax += 15 * n; j.pv = j.pvMax; } },
-      { id: "puissance", nom: "Puissance", description: "+10 % de dégâts par niveau", coutBase: 30, niveauMax: 5,
+      { id: "puissance", coutBase: 30, niveauMax: 5,
         appliquer: (j, n) => { j.degats *= 1 + 0.1 * n; } },
-      { id: "vitesse", nom: "Vitesse", description: "+5 % de vitesse par niveau", coutBase: 20, niveauMax: 5,
+      { id: "vitesse", coutBase: 20, niveauMax: 5,
         appliquer: (j, n) => { j.vitesse *= 1 + 0.05 * n; } },
-      { id: "aimant", nom: "Aimant", description: "+20 % de portée de ramassage par niveau", coutBase: 15, niveauMax: 5,
+      { id: "aimant", coutBase: 15, niveauMax: 5,
         appliquer: (j, n) => { j.rayonAimant *= 1 + 0.2 * n; } },
-      { id: "sagesse", nom: "Sagesse", description: "+10 % d'XP gagnée par niveau", coutBase: 35, niveauMax: 5,
+      { id: "sagesse", coutBase: 35, niveauMax: 5,
         appliquer: (j, n) => { j.bonusXp += 0.1 * n; } }
     ];
   }
@@ -44,7 +44,7 @@ class ShopManager {
       const niveau = this.obtenirNiveau(donnees, a.id);
       const cout = this.calculerCout(a, niveau);
       const maximum = niveau >= a.niveauMax;
-      return { id: a.id, nom: a.nom, description: a.description, niveau, niveauMax: a.niveauMax,
+      return { id: a.id, nom: I18n.t(`boutique.${a.id}.nom`), description: I18n.t(`boutique.${a.id}.desc`), niveau, niveauMax: a.niveauMax,
                cout, maximum, achetable: !maximum && donnees.pieces >= cout };
     });
   }

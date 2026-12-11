@@ -41,12 +41,14 @@ class Game {
     this.projectilesEnnemis = [];
     this.gemmes = [];
     this.coffres = [];
+    this.potions = [];
     this.vagues = new WaveManager();
     this.boss = null;
     this.bossApparu = false;
     this.message = null;
     this.ennemisTues = 0;
     this.niveauxEnAttente = 0;
+    this.coffresEnAttente = 0;
     this.minuteurGemmes = 0;
     this.semerGemmes(CONFIG.GEMMES.INITIALES);
     this.camera.suivre(this.joueur, this.carte);
@@ -62,7 +64,8 @@ class Game {
   /** Affiche l'écran d'accueil. @returns {void} */
   ouvrirMenu() {
     this.etat = "MENU";
-    this.ui.afficherMenu(this.storage.charger(), () => this.lancerPartie(), () => this.ouvrirBoutique());
+    this.ui.afficherMenu(this.storage.charger(), () => this.lancerPartie(), () => this.ouvrirBoutique(),
+      (code) => this.changerLangue(code, () => this.ouvrirMenu()));
   }
 
   /** Affiche la boutique (se réaffiche après chaque achat). @returns {void} */
@@ -86,10 +89,26 @@ class Game {
   basculerPause() {
     if (this.etat === "JEU") {
       this.etat = "PAUSE";
-      this.ui.afficherPause(() => this.reprendre(), () => this.abandonner());
+      this.afficherMenuPause();
     } else if (this.etat === "PAUSE") {
       this.reprendre();
     }
+  }
+
+  /** Affiche le menu de pause (reprendre, plein écran, langue, abandonner). @returns {void} */
+  afficherMenuPause() {
+    this.ui.afficherPause(() => this.reprendre(), () => this.abandonner(),
+      (code) => this.changerLangue(code, () => this.afficherMenuPause()));
+  }
+
+  /**
+   * Change la langue du jeu, la mémorise et réaffiche le menu en cours.
+   * @param {string} code - "fr", "en" ou "ar". @param {Function} reafficher - Fonction qui redessine le menu (pour qu'il soit traduit). @returns {void}
+   */
+  changerLangue(code, reafficher) {
+    I18n.definir(code);
+    this.storage.definirLangue(code);
+    reafficher();
   }
 
   /** Reprend la partie après une pause. @returns {void} */
@@ -154,6 +173,7 @@ class Game {
     this.projectilesEnnemis.forEach((p) => p.mettreAJour(dt));
     this.gemmes.forEach((g) => g.mettreAJour(dt, this.joueur));
     this.coffres.forEach((c) => c.mettreAJour(dt));
+    this.potions.forEach((p) => p.mettreAJour(dt));
     this.gererApparitionGemmesAuSol(dt);
     this.gererRebondsMurs();
     this.gererCollisionsProjectiles();
@@ -179,7 +199,7 @@ class Game {
       || { x: this.joueur.x, y: MathUtils.borner(this.joueur.y - 800, 100, this.carte.hauteur - 100) };
     this.boss = new Boss(point.x, point.y);
     this.ennemis.push(this.boss);
-    this.afficherMessage(`⚠ ${CONFIG.BOSS.NOM} APPARAÎT !`, 5);
+    this.afficherMessage(I18n.t("msg.boss", { boss: I18n.t("boss.nom") }), 5);
   }
 
   /** Crée une gemme d'XP à un endroit aléatoire (parfois une grosse). @returns {XpGem} La gemme. */
@@ -217,13 +237,14 @@ class Game {
   /**
    * Fabrique un projectile du joueur en y appliquant les bonus des coffres (perforation, ricochets, rebonds).
    * @param {number} x - X. @param {number} y - Y. @param {number} angle - Direction. @param {number} degats - Dégâts.
-   * @param {number} perforationArme - Perforation propre à l'arme.
+   * @param {number} perforationArme - Perforation propre à l'arme. @param {string} apparence - "lame" (lame de vent) ou "fleche" (arbalète).
    * @returns {Projectile} Le projectile (à ajouter à this.projectiles par l'arme).
    */
-  creerProjectile(x, y, angle, degats, perforationArme = 0) {
+  creerProjectile(x, y, angle, degats, perforationArme = 0, apparence = "lame") {
     const projectile = new Projectile(x, y, angle, degats, perforationArme + this.joueur.perforationBonus);
     projectile.ricochets = this.joueur.ricochets;
     projectile.rebondsMurs = this.joueur.rebondsMurs;
+    projectile.apparence = apparence;
     return projectile;
   }
 
@@ -300,17 +321,24 @@ class Game {
     }
     this.niveauxEnAttente += this.joueur.gagnerXp(ennemi.valeurXp);
     if (Math.random() < CONFIG.COFFRE.CHANCE) this.coffres.push(new Chest(ennemi.x, ennemi.y));
+    if (Math.random() < CONFIG.POTION.CHANCE) this.potions.push(new Potion(ennemi.x, ennemi.y));
   }
 
   /**
-   * Ouvre un coffre : applique un bonus de projectiles aléatoire et l'annonce à l'écran.
-   * @param {Chest} coffre - Le coffre ramassé. @returns {void}
+   * Met le jeu en pause et propose de choisir un bonus parmi plusieurs (ouverture d'un coffre).
+   * @returns {void}
    */
-  ouvrirCoffre(coffre) {
-    const bonus = this.upgradeManager.tirerBonusCoffre();
-    bonus.appliquer(this.joueur);
-    this.afficherMessage(`Coffre : ${bonus.nom}`, 3.5);
-    this.particules.emettre(coffre.x, coffre.y, ["#ffd740", "#fff59d", "#ffffff"], 18, 200, 5);
+  proposerCoffre() {
+    this.coffresEnAttente--;
+    this.etat = "AMELIORATION";
+    const choix = this.upgradeManager.tirerChoixCoffre(this.joueur, 3);
+    this.ui.afficherChoixCoffre(choix, (bonus) => {
+      bonus.appliquer(this.joueur);
+      this.afficherMessage(I18n.t("msg.coffre", { nom: bonus.nom }), 3.5);
+      this.ui.cacher();
+      this.input.oublierTouches();
+      this.etat = "JEU";
+    });
   }
 
   /** Les ennemis blessent le joueur au contact (il est ensuite invulnérable un court instant). @returns {void} */
@@ -344,7 +372,15 @@ class Game {
     for (const coffre of this.coffres) {
       if (!coffre.touche(this.joueur)) continue;
       coffre.vivant = false;
-      this.ouvrirCoffre(coffre);
+      this.coffresEnAttente++;
+      this.particules.emettre(coffre.x, coffre.y, ["#ffd740", "#fff59d", "#ffffff"], 18, 200, 5);
+    }
+    for (const potion of this.potions) {
+      if (!potion.touche(this.joueur)) continue;
+      potion.vivant = false;
+      this.joueur.soigner(CONFIG.POTION.SOIN);      // soigner() respecte le plafond de PV max
+      this.afficherMessage(I18n.t("msg.potion", { pv: CONFIG.POTION.SOIN }), 2);
+      this.particules.emettre(potion.x, potion.y, ["#ff5252", "#ff8a80", "#ffffff"], 14, 160, 4);
     }
   }
 
@@ -355,6 +391,7 @@ class Game {
     this.projectilesEnnemis = this.projectilesEnnemis.filter((p) => p.vivant);
     this.gemmes = this.gemmes.filter((g) => g.vivant);
     this.coffres = this.coffres.filter((c) => c.vivant);
+    this.potions = this.potions.filter((p) => p.vivant);
   }
 
   /** Vérifie la mort du joueur, puis les montées de niveau en attente. @returns {void} */
@@ -362,6 +399,7 @@ class Game {
     if (this.etat !== "JEU") return;
     if (!this.joueur.vivant) this.commencerMort();
     else if (this.niveauxEnAttente > 0) this.proposerAmelioration();
+    else if (this.coffresEnAttente > 0) this.proposerCoffre();
   }
 
   /** Lance l'animation de mort du héros avant l'écran de fin. @returns {void} */
@@ -416,7 +454,7 @@ class Game {
   terminerPartie(raison = "mort") {
     if (this.etat === "GAME_OVER") return;
     this.etat = "GAME_OVER";
-    const titres = { mort: "💀 Game Over", abandon: "🏳 Partie abandonnée", victoire: "🏆 Victoire !" };
+    const titres = { mort: I18n.t("fin.mort"), abandon: I18n.t("fin.abandon"), victoire: I18n.t("fin.victoire") };
     const score = this.calculerScore(raison === "victoire");
     const bilan = { titre: titres[raison], score, niveau: this.joueur.niveau, ennemisTues: this.ennemisTues,
                     duree: this.vagues.tempsEcoule, piecesGagnees: Math.floor(score / 15) };
@@ -445,6 +483,7 @@ class Game {
     this.carte.dessiner(ctx, this.camera, this.tempsGlobal);
     this.gemmes.forEach((g) => g.dessiner(ctx));
     this.coffres.forEach((c) => c.dessiner(ctx));
+    this.potions.forEach((p) => p.dessiner(ctx));
     this.joueur.armes.forEach((arme) => arme.dessinerSol(ctx, this.joueur));
     this.ennemis.forEach((e) => e.dessiner(ctx));
     this.joueur.armes.forEach((arme) => arme.dessiner(ctx, this.joueur));
@@ -479,7 +518,9 @@ class Game {
    */
   ecrireTexte(texte, x, y, alignement = "left", taille = 12, couleur = "#ffffff") {
     const ctx = this.ctx;
-    ctx.font = `${taille}px "Press Start 2P", "Courier New", monospace`;
+    // Arabe : police système (la police pixel n'a pas ces lettres) et sens de lecture de droite à gauche
+    ctx.font = I18n.estRtl() ? `${taille + 2}px Tahoma, "Segoe UI", Arial, sans-serif` : `${taille}px "Press Start 2P", "Courier New", monospace`;
+    ctx.direction = I18n.estRtl() ? "rtl" : "ltr";
     ctx.textAlign = alignement;
     ctx.fillStyle = "#000"; ctx.fillText(texte, x + 2, y + 2);
     ctx.fillStyle = couleur; ctx.fillText(texte, x, y);
@@ -528,38 +569,39 @@ class Game {
     const lp = c ? 210 : 340, hp = c ? 50 : 70, hb = c ? 16 : 22;
     this.dessinerPanneau(mg, 20, lp, hp);
     this.dessinerBarre(mg + 10, 28, lp - 20, hb, j.pv / j.pvMax, "#d32f2f");
-    this.ecrireTexte(`PV ${Math.ceil(j.pv)}/${Math.round(j.pvMax)}`, mg + lp / 2, 28 + hb - (c ? 4 : 5), "center", c ? 11 : 13);
-    this.ecrireTexte(`Niveau ${j.niveau}`, mg + 10, 20 + hp - 8, "left", c ? 11 : 13, "#ffd54f");
+    this.ecrireTexte(`${I18n.t("hud.pv")} ${Math.ceil(j.pv)}/${Math.round(j.pvMax)}`, mg + lp / 2, 28 + hb - (c ? 4 : 5), "center", c ? 11 : 13);
+    this.ecrireTexte(`${I18n.t("hud.niveau")} ${j.niveau}`, mg + 10, 20 + hp - 8, "left", c ? 11 : 13, "#ffd54f");
     // Chrono et compte à rebours du boss
     const lc = c ? 150 : 280, hc = c ? 44 : 56;
     this.dessinerPanneau(L / 2 - lc / 2, 20, lc, hc);
     this.ecrireTexte(this.formaterTemps(this.vagues.tempsEcoule), L / 2, 20 + (c ? 24 : 34), "center", c ? 16 : 20);
     const restant = CONFIG.DUREE_BOSS - this.vagues.tempsEcoule;
-    this.ecrireTexte(restant > 0 ? `Boss dans ${this.formaterTemps(restant)}` : "BOSS EN COURS", L / 2, 20 + hc - 7, "center", c ? 8 : 11, "#ff80ab");
+    this.ecrireTexte(restant > 0 ? I18n.t("hud.boss", { t: this.formaterTemps(restant) }) : I18n.t("hud.bossEnCours"), L / 2, 20 + hc - 7, "center", c ? 8 : 11, "#ff80ab");
     // Score
     const ls = c ? 170 : 280, hs = c ? 50 : 70, xs = L - md - ls;
     this.dessinerPanneau(xs, 20, ls, hs);
-    this.ecrireTexte(`Score ${this.calculerScore()}`, xs + ls - 10, 20 + (c ? 22 : 34), "right", c ? 11 : 13);
-    this.ecrireTexte(c ? `Tués ${this.ennemisTues}` : `Ennemis tués ${this.ennemisTues}`, xs + ls - 10, 20 + hs - 9, "right", c ? 8 : 11, "#cfd8dc");
+    this.ecrireTexte(`${I18n.t("hud.score")} ${this.calculerScore()}`, xs + ls - 10, 20 + (c ? 22 : 34), "right", c ? 11 : 13);
+    this.ecrireTexte(`${I18n.t(c ? "hud.tuesCourt" : "hud.tues")} ${this.ennemisTues}`, xs + ls - 10, 20 + hs - 9, "right", c ? 8 : 11, "#cfd8dc");
     // Barre de vie du boss
     const bas = 20 + Math.max(hp, hc, hs) + 8;
     if (this.boss && this.boss.vivant) {
       const lb = Math.min(540, L - 2 * mg - 20), hbb = c ? 44 : 52;
       this.dessinerPanneau(L / 2 - lb / 2, bas, lb, hbb);
-      this.ecrireTexte(CONFIG.BOSS.NOM, L / 2, bas + (c ? 17 : 22), "center", c ? 10 : 12, "#ff80ab");
+      this.ecrireTexte(I18n.t("boss.nom"), L / 2, bas + (c ? 17 : 22), "center", c ? 10 : 12, "#ff80ab");
       this.dessinerBarre(L / 2 - lb / 2 + 14, bas + (c ? 25 : 30), lb - 28, c ? 12 : 14, this.boss.pv / this.boss.pvMax, "#e91e63");
     }
     // Armes, compétences et bonus de coffres (résumés sur smartphone)
     const lignes = j.armes.map((a) => ({ texte: `⚔ ${a.nom} ${a.niveau}`, couleur: "#ffffff" }));
-    const totalBonus = j.perforationBonus + j.ricochets + j.rebondsMurs;
+    const totalBonus = j.perforationBonus + j.ricochets + j.rebondsMurs + j.fouetDirections;
     if (c) {
-      if (j.passives.length > 0) lignes.push({ texte: `✦ ${j.passives.length} compétences`, couleur: "#b3e5fc" });
-      if (totalBonus > 0) lignes.push({ texte: `◆ Bonus coffres ${totalBonus}`, couleur: "#ffd740" });
+      if (j.passives.length > 0) lignes.push({ texte: I18n.t("hud.competences", { n: j.passives.length }), couleur: "#b3e5fc" });
+      if (totalBonus > 0) lignes.push({ texte: I18n.t("hud.bonus", { n: totalBonus }), couleur: "#ffd740" });
     } else {
       j.passives.forEach((p) => lignes.push({ texte: `✦ ${p.nom} ${p.niveau}`, couleur: "#b3e5fc" }));
-      if (j.perforationBonus > 0) lignes.push({ texte: `◆ Perforation +${j.perforationBonus}`, couleur: "#ffd740" });
-      if (j.ricochets > 0) lignes.push({ texte: `◆ Ricochets +${j.ricochets}`, couleur: "#ffd740" });
-      if (j.rebondsMurs > 0) lignes.push({ texte: `◆ Rebonds +${j.rebondsMurs}`, couleur: "#ffd740" });
+      if (j.perforationBonus > 0) lignes.push({ texte: I18n.t("hud.perforation", { n: j.perforationBonus }), couleur: "#ffd740" });
+      if (j.ricochets > 0) lignes.push({ texte: I18n.t("hud.ricochets", { n: j.ricochets }), couleur: "#ffd740" });
+      if (j.rebondsMurs > 0) lignes.push({ texte: I18n.t("hud.rebonds", { n: j.rebondsMurs }), couleur: "#ffd740" });
+      if (j.fouetDirections > 0) lignes.push({ texte: I18n.t("hud.fouet", { n: j.fouetDirections }), couleur: "#ffd740" });
     }
     const taille = c ? 9 : 11, pas = c ? 14 : 20, hauteurListe = lignes.length * pas + 12;
     const hautListe = H - hauteurListe - 10;

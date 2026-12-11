@@ -4,16 +4,16 @@
 class LightningWeapon extends Weapon {
   /** Crée l'arme (niveau 1). */
   constructor() {
-    super("foudre", "Foudre", "Frappe des ennemis au hasard");
+    super("foudre");
     this.minuteur = 1;
     this.eclairs = [];      // éclairs à dessiner : {points, duree}
   }
 
   /** @returns {number} Délai entre deux orages (s). */
-  calculerDelai() { return Math.max(1.2, 2.2 - 0.2 * (this.niveau - 1)); }
+  calculerDelai(niveau = this.niveau) { return Math.max(1.2, 2.2 - 0.2 * (niveau - 1)); }
 
   /** @returns {number} Nombre d'éclairs par orage. */
-  nombreEclairs() { return this.niveau; }
+  nombreEclairs(niveau = this.niveau) { return niveau; }
 
   /**
    * Fabrique le tracé en zigzag d'un éclair tombant du ciel jusqu'à la cible.
@@ -58,5 +58,12 @@ class LightningWeapon extends Weapon {
       ctx.lineWidth = 6; ctx.strokeStyle = "#fff176"; ctx.stroke();
       ctx.lineWidth = 2; ctx.strokeStyle = "#ffffff"; ctx.stroke();
     }
+  }
+  /**
+   * Caractéristiques chiffrées pour la description des améliorations.
+   * @param {number} niveau - Niveau à décrire. @returns {{cle: string, valeur: string|number}[]} Liste de caractéristiques.
+   */
+  caracteristiques(niveau) {
+    return [{ cle: "delai", valeur: `${I18n.nombre(this.calculerDelai(niveau))} s` }, { cle: "eclairs", valeur: this.nombreEclairs(niveau) }];
   }
 }

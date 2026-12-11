@@ -1,10 +1,11 @@
 /**
- * Point d'entrée : charge les images, puis crée le jeu une fois la page prête.
+ * Point d'entrée : choisit la langue (sauvegardée ou celle du navigateur), charge les images, puis crée le jeu.
  */
 window.addEventListener("load", () => {
   const canvas = document.getElementById("canvas-jeu");
   const overlay = document.getElementById("overlay");
-  overlay.innerHTML = "<p>Chargement des images…</p>";
+  I18n.definir(new StorageManager(CONFIG.CLE_SAUVEGARDE).charger().langue || I18n.detecter());
+  overlay.innerHTML = `<p>${I18n.t("chargement")}</p>`;
   overlay.classList.add("visible");
   AssetLoader.charger()
     .then(() => {
@@ -12,6 +13,6 @@ window.addEventListener("load", () => {
       new Game(canvas, overlay).demarrer();
     })
     .catch((erreur) => {
-      overlay.innerHTML = `<h2>Erreur</h2><p>${erreur.message}</p><p>Vérifie que le dossier assets/ est à côté de index.html.</p>`;
+      overlay.innerHTML = `<h2>${I18n.t("erreur.titre")}</h2><p>${erreur.message}</p><p>${I18n.t("erreur.aide")}</p>`;
     });
 });

@@ -13,6 +13,7 @@ class Projectile extends Entity {
     this.perforation = perforation;
     this.ricochets = 0;                 // ricochets restants sur d'autres ennemis
     this.rebondsMurs = 0;               // rebonds restants sur les murs
+    this.apparence = "lame";            // "lame" (lame de vent) ou "fleche" (arbalète)
     this.ennemisTouches = new Set();    // un projectile ne blesse chaque ennemi qu'une fois
     this.dureeVie = CONFIG.PROJECTILE.DUREE_VIE;
     this.orienter(angle);
@@ -73,6 +74,7 @@ class Projectile extends Entity {
    * @param {CanvasRenderingContext2D} ctx - Contexte. @returns {void}
    */
   dessiner(ctx) {
+    if (this.apparence === "fleche") { this.dessinerFleche(ctx); return; }
     ctx.save();
     ctx.translate(Math.round(this.x), Math.round(this.y));
     ctx.rotate(this.angle);
@@ -92,5 +94,12 @@ class Projectile extends Entity {
     this.tracerCroissant(ctx, 27, 4);
     ctx.fillStyle = "rgba(255,255,255,0.95)"; ctx.fill();
     ctx.restore();
+  }
+  /**
+   * Dessine une flèche (sprite pixel art aux couleurs de l'épée du héros, tourné dans la direction du tir).
+   * @param {CanvasRenderingContext2D} ctx - Contexte. @returns {void}
+   */
+  dessinerFleche(ctx) {
+    SpriteLibrary.dessinerAvecRotation(ctx, "fleche", this.x, this.y, this.angle);
   }
 }

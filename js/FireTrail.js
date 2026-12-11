@@ -5,7 +5,7 @@
 class FireTrail extends Weapon {
   /** Crée l'arme (niveau 1). */
   constructor() {
-    super("braises", "Traînée de feu", "Le sol brûle derrière toi et enflamme les ennemis 3 s");
+    super("braises");
     this.plaques = [];            // flammes actuellement au sol
     this.derniereX = null;        // position où la dernière flamme a été posée
     this.derniereY = null;
@@ -13,15 +13,18 @@ class FireTrail extends Weapon {
   }
 
   /** @returns {number} Rayon d'une flamme (px). */
-  calculerRayon() { return 28 + 3 * this.niveau; }
+  calculerRayon(niveau = this.niveau) { return 28 + 3 * niveau; }
 
   /** @returns {number} Durée pendant laquelle une flamme brûle au sol (s). */
-  calculerDureeFlamme() { return 2.5 + 0.5 * this.niveau; }
+  calculerDureeFlamme(niveau = this.niveau) { return 2.5 + 0.5 * niveau; }
+
+  /** @param {number} niveau - Niveau. @returns {number} Multiplicateur des dégâts du joueur, par seconde de brûlure. */
+  multiplicateurBrulure(niveau = this.niveau) { return 0.5 + 0.15 * niveau; }
 
   /**
    * @param {Player} joueur - Le joueur. @returns {number} Dégâts de brûlure par seconde sur un ennemi enflammé.
    */
-  degatsParSeconde(joueur) { return joueur.degats * (0.5 + 0.15 * this.niveau); }
+  degatsParSeconde(joueur) { return joueur.degats * this.multiplicateurBrulure(); }
 
   /**
    * Pose des flammes derrière le héros quand il se déplace, enflamme les ennemis qui les touchent et applique les brûlures.
@@ -56,5 +59,13 @@ class FireTrail extends Weapon {
    */
   dessinerSol(ctx, joueur) {
     this.plaques.forEach((p) => p.dessiner(ctx));
+  }
+  /**
+   * Caractéristiques chiffrées pour la description des améliorations.
+   * @param {number} niveau - Niveau à décrire. @returns {{cle: string, valeur: string|number}[]} Liste de caractéristiques.
+   */
+  caracteristiques(niveau) {
+    return [{ cle: "rayon", valeur: `${this.calculerRayon(niveau)} px` }, { cle: "duree", valeur: `${I18n.nombre(this.calculerDureeFlamme(niveau))} s` },
+            { cle: "brulure", valeur: `×${I18n.nombre(this.multiplicateurBrulure(niveau))}` }];
   }
 }

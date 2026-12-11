@@ -15,6 +15,7 @@ const CONFIG = {
     runAttack: "assets/swordsman/Swordsman_lvl2_Run_Attack_with_shadow.png",
     hurt: "assets/swordsman/Swordsman_lvl2_Hurt_with_shadow.png",
     death: "assets/swordsman/Swordsman_lvl2_Death_with_shadow.png",
+    coupEpee: "assets/swordsman/Swordsman_lvl2_attack_slash_fx.png",   // arcs de coup d'épée extraits de l'animation d'attaque (animation du fouet)
     decors: "assets/decors/decors.png"      // atlas des décors (arbres, rochers, ruines, buissons)
   },
   // Animations du héros : "frames" = nombre d'images par direction (ou une liste [bas, gauche, droite, haut]).
@@ -33,7 +34,7 @@ const CONFIG = {
     }
   },
 
-  JOUEUR: { RAYON: 16, VITESSE: 210, PV_MAX: 120, DEGATS: 10, RAYON_AIMANT: 90, INVULNERABILITE: 0.7 },
+  JOUEUR: { RAYON: 16, VITESSE: 210, PV_MAX: 120, DEGATS: 10, RAYON_AIMANT: 90, INVULNERABILITE: 0.1 },
   PROJECTILE: { RAYON: 12, VITESSE: 460, DUREE_VIE: 1.5 },
   ARMES: { NIVEAU_MAX: 5 },
   PASSIVES: { NIVEAU_MAX: 5 },
@@ -50,8 +51,9 @@ const CONFIG = {
     { numero: 3, debut: 600, pv: 6,   degats: 2.2, xp: 6,   rayon: 8, teinte: 200, echelle: 2 }
   ],
   ENNEMIS: {},                                // rempli ci-dessous (ennemis de base + paliers)
-  BOSS: { NOM: "SEIGNEUR DES OMBRES", RAYON: 60, PV: 8000, VITESSE: 55, DEGATS: 20, DEGATS_PROJECTILE: 12 },
+  BOSS: { RAYON: 60, PV: 8000, VITESSE: 55, DEGATS: 20, DEGATS_PROJECTILE: 12 },
   COFFRE: { CHANCE: 0.005, RAYON: 22 },       // 0,5 % de chance à la mort d'un ennemi
+  POTION: { CHANCE: 0.005, SOIN: 50, RAYON: 18 },   // 0,5 % de chance à la mort d'un ennemi ; soigne 50 PV
   GEMMES: { RAYON: 8, VITESSE_ATTRACTION: 340, INITIALES: 160, MAX_AU_SOL: 200,
             INTERVALLE_APPARITION: 1.2, PROBA_GROSSE: 0.12, VALEUR_GROSSE: 5,
             COULEUR_PETITE: "#42a5f5", COULEUR_GROSSE: "#e066ff" },   // petites gemmes : bleu ; grosses : violet/rose

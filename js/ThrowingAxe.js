@@ -4,18 +4,18 @@
 class ThrowingAxe extends Weapon {
   /** Crée l'arme (niveau 1). */
   constructor() {
-    super("hache", "Hache de lancer", "Haches lourdes qui retombent en perforant");
+    super("hache");
     this.minuteur = 0.5;
   }
 
   /** @returns {number} Délai entre deux lancers (s). */
-  calculerDelai() {
-    return Math.max(0.9, 1.6 - 0.15 * (this.niveau - 1));
+  calculerDelai(niveau = this.niveau) {
+    return Math.max(0.9, 1.6 - 0.15 * (niveau - 1));
   }
 
   /** @returns {number} Nombre de haches par lancer. */
-  nombreHaches() {
-    return 1 + Math.floor(this.niveau / 2);
+  nombreHaches(niveau = this.niveau) {
+    return 1 + Math.floor(niveau / 2);
   }
 
   /**
@@ -33,5 +33,12 @@ class ThrowingAxe extends Weapon {
       jeu.projectiles.push(hache);
     }
     joueur.declencherAttaque();
+  }
+  /**
+   * Caractéristiques chiffrées pour la description des améliorations.
+   * @param {number} niveau - Niveau à décrire. @returns {{cle: string, valeur: string|number}[]} Liste de caractéristiques.
+   */
+  caracteristiques(niveau) {
+    return [{ cle: "delai", valeur: `${I18n.nombre(this.calculerDelai(niveau))} s` }, { cle: "haches", valeur: this.nombreHaches(niveau) }];
   }
 }
